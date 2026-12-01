@@ -19,7 +19,8 @@ class Login(
   apiService: ApiService,
   textEncryptor: TextEncryptor,
   val localization: Localization,
-  originator: Interactional
+  originator: Interactional,
+  allowPasswordLogin: Boolean = false
 )(val actorSystem: ActorSystem)
     extends Conversation[String]
     with Localizable {
@@ -32,8 +33,13 @@ class Login(
 
   def logIn: Step =
     monologue { case Msg(cmd: Command, _) =>
-      forwardCommand = ForwardCommand(cmd)
-      goto(requestUsername)
+      if (!allowPasswordLogin) {
+        bot.sendMessage(source, "Password login through Telegram is disabled. Use the official LUX MED portal.")
+        end()
+      } else {
+        forwardCommand = ForwardCommand(cmd)
+        goto(requestUsername)
+      }
     }
 
   def requestUsername: Step =
@@ -50,7 +56,7 @@ class Login(
       val password = textEncryptor.encrypt(plainPassword)
       apiService.fullLogin(username, password) match {
         case Left(error) =>
-          bot.sendMessage(source, error.getMessage)
+          bot.sendMessage(source, com.lbs.server.security.UserFacingError.message(error))
           goto(requestUsername)
         case Right(session) =>
           val credentials = dataService.saveCredentials(source, username, password)

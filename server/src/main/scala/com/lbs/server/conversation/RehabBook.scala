@@ -51,8 +51,8 @@ class RehabBook(
       val referralsEither = apiService.getRehabReferrals(userId.accountId)
       referralsEither match {
         case Left(ex) =>
-          logger.error("Failed to fetch referrals", ex)
-          bot.sendMessage(userId.source, ex.getMessage)
+          logger.error("Failed to fetch referrals")
+          bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
           end()
         case Right(referrals) if referrals.isEmpty =>
           bot.sendMessage(userId.source, lang.noRehabReferralsFound)
@@ -71,8 +71,8 @@ class RehabBook(
     val serviceInstanceId = referral.serviceInstanceId
     apiService.getServiceReferral(userId.accountId, serviceInstanceId) match {
       case Left(ex) =>
-        logger.error("Failed to get service referral", ex)
-        bot.sendMessage(userId.source, ex.getMessage)
+        logger.error("Failed to get service referral")
+        bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
         end()
       case Right(serviceReferral) =>
         val primary = serviceReferral.primaryReferral
@@ -92,8 +92,8 @@ class RehabBook(
         // Now fetch facilities and go to city selection
         apiService.getRehabFacilities(userId.accountId, serviceVariantId) match {
           case Left(ex) =>
-            logger.error("Failed to get rehab facilities", ex)
-            bot.sendMessage(userId.source, ex.getMessage)
+            logger.error("Failed to get rehab facilities")
+            bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
             end()
           case Right(facilities) =>
             locationPager.restart()
@@ -280,8 +280,8 @@ class RehabBook(
         } yield (lockTermResponse, xsrfToken)
         response match {
           case Left(ex) =>
-            logger.error("Cannot lock term", ex)
-            bot.sendMessage(userId.source, ex.getMessage)
+            logger.error("Cannot lock term")
+            bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
             end()
           case Right((reservationLocktermResponse, xsrfToken)) =>
             bot.sendMessage(
@@ -368,14 +368,14 @@ class RehabBook(
 
   private def createRehabMonitoring: Step =
     process { data =>
-      logger.debug(s"Creating rehab monitoring for $data")
+      logger.debug("Creating rehab monitoring")
       try {
         monitoringService.createMonitoring((userId -> data).mapTo[Monitoring])
         bot.sendMessage(userId.source, lang.monitoringHasBeenCreated)
       } catch {
         case ex: Exception =>
-          logger.error("Unable to create rehab monitoring", ex)
-          bot.sendMessage(userId.source, lang.unableToCreateMonitoring(ex.getMessage))
+          logger.error("Unable to create rehab monitoring")
+          bot.sendMessage(userId.source, lang.unableToCreateMonitoring(com.lbs.server.security.UserFacingError.message(ex)))
       }
       end()
     }
@@ -398,8 +398,8 @@ class RehabBook(
           case Some(reservationRequest) =>
             apiService.reservationConfirm(userId.accountId, data.xsrfToken.get, reservationRequest) match {
               case Left(ex) =>
-                logger.error("Error during rehab reservation", ex)
-                bot.sendMessage(userId.source, ex.getMessage)
+                logger.error("Error during rehab reservation")
+                bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
                 end()
               case Right(_) =>
                 val remaining = data.remainingProcedures
@@ -416,7 +416,7 @@ class RehabBook(
                 }
             }
           case None =>
-            logger.error(s"Cannot prepare reservation request from data $data")
+            logger.error("Cannot prepare reservation request")
             end()
         }
     }

@@ -140,7 +140,7 @@ class ApiService extends SessionSupport {
             ) match {
               case Right(resp) => resp.termsForDay.terms.map(t => TermExt(additionalData, t))
               case Left(ex)    =>
-                logger.warn(s"Failed to fetch oneDayTerms for $date: ${ex.getMessage}")
+                logger.warn("Failed to fetch additional terms")
                 Nil
             }
           }
@@ -242,18 +242,12 @@ class ApiService extends SessionSupport {
           .orElse(r3.header("authorization-token"))
           .orElse(scala.util.Try(extractAccessTokenFromLoginToApp(r2.body)).toOption)
           .orElse(scala.util.Try(extractAccessTokenFromReservationPage(r3.body)).toOption)
-          .orElse {
-            logger.warn(s"Authorization-Token not found in cookies, headers, or page body; falling back to OAuth accessToken")
-            logger.warn(s"loginToApp body (first 500): ${r2.body.take(500)}")
-            logger.warn(s"reservation page body (first 500): ${r3.body.take(500)}")
-            Some(accessToken)
-          }
-          .get
+          .getOrElse(throw new IllegalStateException("LUX MED authorization token unavailable"))
         _ = logger.info(s"Login successful, JWT token obtained (length=${jwtToken.length})")
       } yield Session(accessToken, tokenType, jwtToken, allCookies)
     } catch {
       case e: Exception if !secondAttempt =>
-        logger.warn("couldn't login from the first attempt. trying one more time after a short pause", e)
+        logger.warn("couldn't login from the first attempt. trying one more time after a short pause")
         Thread.sleep(3000)
         fullLogin(username, encryptedPassword, secondAttempt = true)
       case e: Exception => Left(e)

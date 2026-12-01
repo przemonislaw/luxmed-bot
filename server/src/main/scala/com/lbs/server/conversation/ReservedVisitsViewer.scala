@@ -58,7 +58,7 @@ class ReservedVisitsViewer(
         end()
       case Msg(Command(_, _, Some(Tags.Yes)), visit: Event) =>
         apiService.deleteReservation(userId.accountId, visit.eventId) match {
-          case Left(ex) => bot.sendMessage(userId.source, lang.unableToCancelUpcomingVisit(ex.getMessage))
+          case Left(ex) => bot.sendMessage(userId.source, lang.unableToCancelUpcomingVisit(com.lbs.server.security.UserFacingError.message(ex)))
           case Right(_) => bot.sendMessage(userId.source, lang.appointmentHasBeenCancelled)
         }
         end()

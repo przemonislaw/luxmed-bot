@@ -192,12 +192,12 @@ class Book(
         } yield (lockTermResponse, xsrfToken)
         response match {
           case Left(ex) =>
-            logger.error("Can not lock term", ex)
-            bot.sendMessage(userId.source, ex.getMessage)
+            logger.error("Can not lock term")
+            bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
             end()
           case Right((reservationLocktermResponse, xsrfToken)) =>
             if (reservationLocktermResponse.value.changeTermAvailable) {
-              logger.warn(s"Service [${bookingData.serviceId.name}] is already booked. Ask to update term")
+              logger.warn("Service already booked; awaiting decision")
               bot.sendMessage(
                 userId.source,
                 lang.visitAlreadyExists,
@@ -261,11 +261,11 @@ class Book(
           (bookingData.reservationLocktermResponse.get, bookingData.term.get).mapTo[ReservationChangetermRequest]
         ) match {
           case Right(success) =>
-            logger.debug(s"Successfully confirmed: $success")
+            logger.debug("Reservation confirmed")
             bot.sendMessage(userId.source, lang.appointmentIsConfirmed)
           case Left(ex) =>
-            logger.error("Error during reservation", ex)
-            bot.sendMessage(userId.source, ex.getMessage)
+            logger.error("Error during reservation")
+            bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
         }
         end()
       case Msg(CallbackCommand(Tags.No), _) =>
@@ -297,13 +297,13 @@ class Book(
       case Some(reservationRequest) =>
         apiService.reservationConfirm(userId.accountId, bookingData.xsrfToken.get, reservationRequest) match {
           case Left(ex) =>
-            logger.error("Error during reservation", ex)
-            bot.sendMessage(userId.source, ex.getMessage)
+            logger.error("Error during reservation")
+            bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
           case Right(success) =>
-            logger.debug(s"Successfully confirmed: $success")
+            logger.debug("Reservation confirmed")
             bot.sendMessage(userId.source, lang.appointmentIsConfirmed)
         }
-      case _ => sys.error(s"Can not prepare reservation request using booking data $bookingData")
+      case _ => sys.error("Cannot prepare reservation request")
     }
   }
 
@@ -350,14 +350,14 @@ class Book(
 
   private def createMonitoring: Step =
     process { bookingData =>
-      logger.debug(s"Creating monitoring for $bookingData")
+      logger.debug("Creating monitoring")
       try {
         monitoringService.createMonitoring((userId -> bookingData).mapTo[Monitoring])
         bot.sendMessage(userId.source, lang.monitoringHasBeenCreated)
       } catch {
         case ex: Exception =>
-          logger.error("Unable to create monitoring", ex)
-          bot.sendMessage(userId.source, lang.unableToCreateMonitoring(ex.getMessage))
+          logger.error("Unable to create monitoring")
+          bot.sendMessage(userId.source, lang.unableToCreateMonitoring(com.lbs.server.security.UserFacingError.message(ex)))
       }
       end()
     }

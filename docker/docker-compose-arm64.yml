@@ -1,11 +1,14 @@
 version: '3.4'
 services:
   luxmedbookingservice:
-    image: eugenezadyra/luxmed-bot:latest-arm64
+    image: luxmed-bot:astro-hardening
+    pull_policy: never
     env_file: secrets.env
     environment:
       DB_HOST: "database"
       DB_PORT: 5432
+      DB_USER: "lbs"
+      DB_PASSWORD: "${DB_PASSWORD:?Set DB_PASSWORD in the environment or Compose --env-file}"
     volumes:
     - lbs:/lbs
     restart: unless-stopped
@@ -14,11 +17,9 @@ services:
     image: arm64v8/postgres:10.7
     volumes:
     - postgres:/var/lib/postgresql/data
-    ports:
-    - "5432:5432"
     environment:
     - POSTGRES_USER=lbs
-    - POSTGRES_PASSWORD=lsb123
+    - POSTGRES_PASSWORD=${DB_PASSWORD:?Set DB_PASSWORD in the environment or Compose --env-file}
     - POSTGRES_DB=lbs
     - TZ=Europe/Warsaw
     restart: unless-stopped

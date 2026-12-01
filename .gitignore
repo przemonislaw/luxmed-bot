@@ -123,3 +123,10 @@ gradle-app.setting
 /**/*.iml
 /docker/version
 /docker/secrets.env
+
+# Secrets may be provided outside docker/ as well.
+secrets.env
+.env
+.env.*
+*.pem
+*.key

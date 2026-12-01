@@ -34,7 +34,7 @@ class ExtendedHttpRequestSpec extends AnyFunSuite with Matchers {
 
     val result: ThrowableOr[LuxmedResponse[String]] = baseRequest.invoke
     result shouldBe Left(
-      GenericException(200, "'To Date. Date' must be greater than or equal to '06/04/2018 00:00:00'.")
+      GenericException(200, "LUX MED request rejected")
     )
   }
 }

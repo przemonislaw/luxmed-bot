@@ -13,7 +13,7 @@ trait Conversation[D] extends Domain[D] with Interactional with StrictLogging {
   private var initialStep: Step = uninitialized
 
   private val defaultMsgHandler: MessageProcessorFn = { case Msg(any, data) =>
-    logger.warn(s"Unhandled message received in step '${currentStep.name}'. Message: [$any]. Data: [$data]")
+    logger.warn("Unhandled conversation message")
     NextStep(currentStep, Some(data))
   }
 
@@ -29,7 +29,7 @@ trait Conversation[D] extends Domain[D] with Interactional with StrictLogging {
         case _ => // do nothing
       }
     } catch {
-      case NonFatal(ex) => logger.error("Step execution failed", ex)
+      case NonFatal(ex) => logger.error("Step execution failed")
     }
   }
 
@@ -39,7 +39,7 @@ trait Conversation[D] extends Domain[D] with Interactional with StrictLogging {
         val nextStep = if (fn.isDefinedAt(unit)) fn(unit) else defaultFn(unit)
         moveToNextStep(nextStep)
       } catch {
-        case NonFatal(ex) => logger.error("Step transition failed", ex)
+        case NonFatal(ex) => logger.error("Step transition failed")
       }
     }
 

@@ -8,7 +8,8 @@ import com.lbs.server.lang.Localization
 import com.lbs.server.repository.model.Monitoring
 import com.lbs.server.service.{ApiService, DataService, MonitoringService}
 import org.apache.pekko.actor.ActorSystem
-import org.jasypt.util.text.{StrongTextEncryptor, TextEncryptor}
+import org.jasypt.util.text.TextEncryptor
+import com.lbs.server.security.CredentialCipher
 import org.springframework.beans.factory.annotation.{Autowired, Value}
 import org.springframework.context.annotation.{Bean, Configuration}
 
@@ -18,6 +19,9 @@ import scala.compiletime.uninitialized
 class BootConfig {
   @Value("${security.secret}")
   private var secret: String = uninitialized
+
+  @Value("${security.allow-telegram-password-login:false}")
+  private var allowTelegramPasswordLogin: Boolean = false
 
   @Value("${telegram.token}")
   private var telegramBotToken: String = uninitialized
@@ -39,9 +43,7 @@ class BootConfig {
 
   @Bean
   def textEncryptor: TextEncryptor = {
-    val encryptor = new StrongTextEncryptor
-    encryptor.setPassword(secret)
-    encryptor
+    new CredentialCipher(secret)
   }
 
   @Bean
@@ -50,7 +52,7 @@ class BootConfig {
 
   @Bean
   def loginFactory: MessageSourceWithOriginatorTo[Login] = (source, originator) =>
-    new Login(source, bot, dataService, apiService, textEncryptor, localization, originator)(actorSystem)
+    new Login(source, bot, dataService, apiService, textEncryptor, localization, originator, allowTelegramPasswordLogin)(actorSystem)
 
   @Bean
   def bookFactory: UserIdTo[Book] = userId =>

@@ -63,17 +63,17 @@ class TelegramClient(onReceive: TelegramEvent => Unit, botToken: String)
     loggingRequest(SendDocument(chatId, InputFile(filename, contents), caption = caption))
 
   private def loggingRequest[T <: BotRequest](req: T)(using e: Encoder[T], d: Decoder[req.Response]): Future[req.Response] = {
-    logger.debug(s"Sending telegram request: $req")
+    logger.debug("Sending Telegram request")
     client(req)
   }
 
   override def receiveMessage(msg: Message): Future[Unit] = {
-    logger.debug(s"Received telegram message: $msg")
+    logger.debug("Received Telegram message")
     Future.successful(onReceive(TelegramEvent(msg, None)))
   }
 
   onCallbackWithTag(TagPrefix) { implicit cbq =>
-    logger.debug(s"Received telegram callback: $cbq")
+    logger.debug("Received Telegram callback")
     val ack = ackCallback()
     val maybeOnReceive = for {
       data <- cbq.data.map(_.stripPrefix(TagPrefix))

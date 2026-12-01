@@ -113,13 +113,13 @@ class MonitoringService extends StrictLogging {
           logger.debug(s"No new terms found for monitoring [#${monitoring.recordId}]")
         }
       case Left(ex: InvalidLoginOrPasswordException) =>
-        logger.error(s"User entered invalid name or password. Monitoring will be disabled", ex)
+        logger.error(s"User entered invalid name or password. Monitoring will be disabled")
         bot.sendMessage(monitoring.source, lang(monitoring.userId).invalidLoginOrPassword)
         val activeUserMonitorings = dataService.getActiveMonitorings(monitoring.accountId)
         activeUserMonitorings.foreach { m =>
           deactivateMonitoring(m.accountId, m.recordId)
         }
-      case Left(ex) => logger.error(s"Unable to receive terms by monitoring [#${monitoring.recordId}]", ex)
+      case Left(ex) => logger.error(s"Unable to receive terms by monitoring [#${monitoring.recordId}]")
     }
   }
 
@@ -195,7 +195,7 @@ class MonitoringService extends StrictLogging {
       temporaryReservationId = reservationLocktermResponse.value.temporaryReservationId
       response <-
         if (reservationLocktermResponse.value.changeTermAvailable && rebookIfExists) {
-          logger.info(s"Service [${monitoring.serviceName}] is already booked. Trying to update term")
+          logger.info("Service already booked; updating term")
           bookOrUnlockTerm(
             monitoring.accountId,
             xsrfToken,
@@ -224,7 +224,7 @@ class MonitoringService extends StrictLogging {
         bot.sendMessage(monitoring.source, lang(monitoring.userId).appointmentIsBooked(term, monitoring))
         deactivateMonitoring(monitoring.accountId, monitoring.recordId)
       case Left(ex) =>
-        logger.error(s"Unable to book appointment by monitoring [${monitoring.recordId}]", ex)
+        logger.error(s"Unable to book appointment by monitoring [${monitoring.recordId}]")
     }
   }
 
@@ -306,10 +306,10 @@ class MonitoringService extends StrictLogging {
                 bot.sendMessage(monitoring.source, lang(monitoring.userId).termIsOutdated)
             }
           case Left(ex: InvalidLoginOrPasswordException) =>
-            logger.error(s"User entered invalid name or password. Monitoring will be disabled", ex)
+            logger.error(s"User entered invalid name or password. Monitoring will be disabled")
             bot.sendMessage(monitoring.source, lang(monitoring.userId).loginHasChangedOrWrong)
           case Left(ex) =>
-            logger.error(s"Error occurred during receiving terms for monitoring [#${monitoring.recordId}]", ex)
+            logger.error(s"Error occurred during receiving terms for monitoring [#${monitoring.recordId}]")
         }
       case None =>
         logger.debug(s"Monitoring [#$monitoringId] not found in db")

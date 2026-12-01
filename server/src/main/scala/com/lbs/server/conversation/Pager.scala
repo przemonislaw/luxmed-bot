@@ -30,7 +30,7 @@ class Pager[Data](
   private def awaitForData: Step =
     monologue {
       case Msg(Left(error: Throwable), _) =>
-        bot.sendMessage(userId.source, error.getMessage)
+        bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(error))
         end()
       case Msg(Right(itemsProvider: ItemsProvider[Data] @unchecked), _) if itemsProvider.isEmpty =>
         originator ! NoItemsFound

@@ -5,14 +5,13 @@ repositories {
     mavenCentral()
 }
 
-test {
-    jvmArgs(
-        "-Djdk.attach.allowAttachSelf=true",
-        "-XX:+EnableDynamicAgentLoading"
-    )
+configurations {
+    mockitoAgent
 }
 
+
 dependencies {
+    mockitoAgent("org.mockito:mockito-core:5.20.0") { transitive = false }
     implementation project(":api")
     implementation project(":bot")
     implementation project(":common")
@@ -37,5 +36,10 @@ tasks.register('prepare', Copy) {
     dependsOn assemble
     from file("${project.buildDir}/libs")
     into file("${project.rootDir}/docker")
+}
+
+
+test {
+    jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
 }
 

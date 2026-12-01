@@ -29,12 +29,11 @@ object JsonSerializer extends StrictLogging {
       .map(transformKeys)
       .flatMap(_.as[T]) match {
       case Right(value) => value
-      case Left(err)    => throw new RuntimeException(s"JSON decode error: $err\nInput: $jsonString")
+      case Left(err)    => throw new RuntimeException("LUX MED JSON decode error")
     }
 
   def write[T: Encoder](jsonObject: T): String = {
     val json = jsonObject.asJson.spaces2
-    logger.info(json)
     json
   }
 
@@ -48,7 +47,7 @@ object JsonSerializer extends StrictLogging {
           .map(transformKeys)
           .flatMap(_.as[List[T]]) match {
           case Right(value) => value
-          case Left(err)    => throw new RuntimeException(s"JSON decode error: $err\nInput: $jsonString")
+          case Left(err)    => throw new RuntimeException("LUX MED JSON decode error")
         }
 
     extension [T <: SerializableJsonObject: Encoder](jsonObject: T)
