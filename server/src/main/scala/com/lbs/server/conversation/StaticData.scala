@@ -71,7 +71,7 @@ class StaticData(val userId: UserId, bot: Bot, val localization: Localization, o
         goto(askForUserInput).using(callbackTags)
 
       case Msg(FoundOptions(Left(ex)), _) =>
-        bot.sendMessage(userId.source, ex.getMessage)
+        bot.sendMessage(userId.source, com.lbs.server.security.UserFacingError.message(ex))
         end()
     }
 }

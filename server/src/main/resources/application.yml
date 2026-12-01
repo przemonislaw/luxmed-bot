@@ -1,8 +1,8 @@
 spring:
   datasource:
     url: "jdbc:postgresql://${DB_HOST:localhost}:${DB_PORT:5432}/lbs"
-    username: "lbs"
-    password: "lsb123"
+    username: "${DB_USER:lbs}"
+    password: "${DB_PASSWORD}"
   jpa:
     properties:
       hibernate:
@@ -24,10 +24,11 @@ banner:
 logging:
   file: /lbs/log/app.log
   level:
-    com.lbs: DEBUG
+    com.lbs: INFO
   pattern:
     file: "%d{yyyy-MM-dd HH:mm:ss} %logger{25} - %msg%n"
     console: "%d{yyyy-MM-dd HH:mm:ss} %logger{25} - %msg%n"
 
-security.secret: ${SECURITY_SECRET:random_secret_hfjdsk72euhdsbcgg6}
+security.secret: ${SECURITY_SECRET}
+security.allow-telegram-password-login: ${ALLOW_TELEGRAM_PASSWORD_LOGIN:false}
 telegram.token: ${TELEGRAM_TOKEN}

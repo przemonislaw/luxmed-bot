@@ -1,3 +1,5 @@
+> **Astro research fork:** do not use the upstream hosted Telegram bot or upstream Docker image for these security changes. Read [SECURITY.md](SECURITY.md) before running this fork. Password collection through Telegram is disabled by default. LUX MED MFA and live account access remain unverified.
+
 # Luxmed Bot
 
 [![Build Status](https://drone.rdome.net/api/badges/dyrkin/luxmed-bot/status.svg?branch=master)](https://drone.rdome.net/dyrkin/luxmed-bot)

@@ -717,7 +717,7 @@ class LuxmedApiSpec extends AnyFunSuite with Matchers with BeforeAndAfterAll {
     val result = api.dictionaryCities(session)
     result shouldBe a[Left[?, ?]]
     result.left.toOption.get shouldBe a[com.lbs.api.exception.GenericException]
-    result.left.toOption.get.getMessage should include("Bad request happened")
+    result.left.toOption.get.getMessage shouldBe "Luxmed API exception: LUX MED request rejected"
   }
 
   // ═══════════════════════════════════════════════════════════════════════════

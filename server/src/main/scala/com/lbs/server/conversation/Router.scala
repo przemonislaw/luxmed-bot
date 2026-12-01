@@ -40,7 +40,7 @@ class Router(authFactory: MessageSourceTo[Auth])(val actorSystem: ActorSystem)
         switchAccount(userId)
         stay()
       case msg: Msg[?] =>
-        logger.info(s"Unknown message received: $msg")
+        logger.info("Unknown message received")
         stay()
     }
 

@@ -70,7 +70,7 @@ class TimePicker(val userId: UserId, val bot: Bot, val localization: Localizatio
           end()
         } catch {
           case NonFatal(ex) =>
-            logger.error("Unable to parse time", ex)
+            logger.error("Unable to parse time")
             bot.sendMessage(userId.source, "Incorrect time. Please use format HH:mm")
             goto(requestTime)
         }

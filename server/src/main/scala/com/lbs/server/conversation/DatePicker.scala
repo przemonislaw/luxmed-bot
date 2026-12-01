@@ -74,7 +74,7 @@ class DatePicker(val userId: UserId, val bot: Bot, val localization: Localizatio
           end()
         } catch {
           case NonFatal(ex) =>
-            logger.error("Unable to parse date", ex)
+            logger.error("Unable to parse date")
             bot.sendMessage(userId.source, "Incorrect date. Please use format dd-MM")
             goto(requestDate)
         }

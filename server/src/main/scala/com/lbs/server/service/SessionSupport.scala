@@ -57,7 +57,7 @@ trait SessionSupport extends StrictLogging {
             sessions.remove(accountId)
             doApiCall
           case another =>
-            logger.debug(s"Call to remote api function has completed with result:\n$another")
+            logger.debug("LUX MED call completed")
             another
         }
       } yield result
